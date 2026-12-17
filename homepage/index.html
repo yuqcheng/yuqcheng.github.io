@@ -134,7 +134,7 @@ nav a { display:flex; position:relative; align-items:center; color:#303942; font
 nav a[aria-current],nav a:hover { color:var(--link); text-decoration:none }
 nav a[aria-current]::after { content:""; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:currentColor }
 #about { display:grid; grid-template-columns:minmax(0,1fr) 24%; align-items:center; column-gap:5.1%; margin:1.68rem .92rem 0; }
-h1 { font-weight:400; font-size:2rem; text-align:center; line-height:1.2; letter-spacing:-.02em }
+h1 { font-weight:400; font-size:1.875rem; text-align:center; line-height:1.2; letter-spacing:-.02em }
 h1 span { font:400 1.25rem/1.15 "Kaiti SC",STKaiti,"Songti SC",serif; letter-spacing:.07em; margin-left:.36rem; color:#333; white-space:nowrap }
 .bio { margin:.76rem 0 0; line-height:1.32; grid-column:1 }
 .bio p { text-align:justify; text-justify:inter-word; text-align-last:start }
@@ -181,21 +181,38 @@ h2 { font-size:1.36rem; font-weight:400; letter-spacing:-.012em; line-height:1.2
 .views { display:flex; align-items:center; gap:1.13rem; font-size:.875rem }
 .views button { line-height:1.4; color:var(--link); position:relative }
 .views [aria-pressed=true] { color:#202830; font-weight:700; text-decoration:none }
-#papers { --badge-width:8.3125rem; --year-width:2.625rem }
+#papers { --badge-width:7rem; --year-width:2.1875rem }
 #papers>h3 { font-size:.95rem; font-weight:700; margin:.93rem 0 .51rem; color:#284563 }
 article { display:grid; grid-template-columns:var(--badge-width) minmax(0,1fr); gap:.81rem; margin:0 0 .75rem; break-inside:avoid }
 .venue {
   display:grid; grid-template-columns:minmax(0,1fr) var(--year-width);
   width:var(--badge-width); align-self:start; white-space:nowrap; text-align:center;
-  font-size:.75rem; font-weight:700; line-height:1.05; letter-spacing:normal
+  font-size:.65625rem; font-weight:700; line-height:1.05; letter-spacing:normal;
+  background:white; color:var(--venue-ink); position:relative; isolation:isolate;
+  border-radius:3px; overflow:hidden
 }
-.venue span,.venue time { display:grid; place-items:center; min-width:0; min-height:1.125rem }
-.venue span { background:var(--solid); color:white; border-radius:2px 0 0 2px }
-.venue span.long { font-size:.71875rem }
-.venue time { color:var(--type); background:var(--pale); font-variant-numeric:tabular-nums; border-radius:0 2px 2px 0 }
-[data-kind="journal"] { --solid:#335f98; --type:#234e88; --pale:#e8eff9 }
-[data-kind="conference"] { --solid:#19756f; --type:#155e5b; --pale:#e1f3ef }
-[data-kind="preprint"] { --solid:#665697; --type:#574480; --pale:#efeaf9 }
+@media (min-width:671px) {
+  .venue { margin-block-start:.0625rem }
+}
+.venue::after {
+  content:""; position:absolute; inset:0; border:1px solid var(--venue-line); border-radius:inherit;
+  pointer-events:none
+}
+.venue span,.venue time { display:grid; place-items:center; min-width:0; min-height:.9375rem }
+.venue span { padding-inline-end:1px }
+.venue span.long { font-size:.625rem }
+.venue span.extra-long { font-size:.59375rem }
+.venue time {
+  position:relative; font:500 .625rem/1.05 "SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  font-variant-numeric:tabular-nums; color:var(--venue-ink)
+}
+.venue time::before {
+  content:""; position:absolute; inset:0 -5px 0 0; z-index:-1; transform:skewX(-14deg);
+  background:var(--venue-tint); border-inline-start:1px solid var(--venue-line)
+}
+[data-kind="conference"] { --venue-ink:#076459; --venue-tint:#e5f6f2; --venue-line:#90c7be }
+[data-kind="journal"] { --venue-ink:#24568f; --venue-tint:#eaf2ff; --venue-line:#a0bce2 }
+[data-kind="preprint"] { --venue-ink:#664698; --venue-tint:#f1ecfc; --venue-line:#bda9df }
 article h3 { font-size:.86rem; font-weight:700; line-height:1.23; text-wrap:pretty }
 article h3 a { color:#14191e }
 article .venue-full { color:#3d4955; font-size:.83rem; font-weight:400 }
@@ -236,7 +253,7 @@ article h3 a:hover { color:var(--link) }
   nav a { font-size:.9rem }
   #about { grid-template-columns: minmax(0,1fr) min(19vw,5.25rem); column-gap:.8rem; row-gap:0; margin-top:1.12rem }
   .portrait { grid-row:1/3; grid-column:2; width:100% }
-  h1 { grid-row:1; align-self:end; font-size:1.8rem }
+  h1 { grid-row:1; align-self:end; font-size:1.6875rem }
   .contact { grid-row:2; align-self:start; margin-top:.4rem }
   .contact a+a::before { margin:0 .4rem }
   .bio { grid-row:3; grid-column:1/-1; margin-top:.84rem; line-height:1.39 }
@@ -253,12 +270,11 @@ article h3 a:hover { color:var(--link) }
   .updates li { margin:.19rem 0 }
 }
 @media(max-width: 510px){
-  .heading:has(.views) { flex-direction:column; align-items:flex-start }
   .views { gap:1.1rem }
   .contact { grid-row:3; grid-column:1/-1; margin-top:.79rem }
   .contact a+a::before { margin:0 .5rem }
   .bio { grid-row:2; -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-chars:7 3 3 }
-  h1 { align-self:center; text-align:left; font-size:1.7rem }
+  h1 { align-self:center; text-align:left; font-size:1.59375rem }
   h1 span { font-size:1.13rem }
   #about { grid-template-columns:minmax(0,1fr) min(17.5vw,4.25rem) }
   .portrait { grid-row:1 }
@@ -270,7 +286,7 @@ article h3 a:hover { color:var(--link) }
 }
 @media(max-width: 392px) {
   nav a { font-size:.82rem }
-  h1 { font-size:1.53rem }
+  h1 { font-size:1.4375rem }
   h1 span { font-size:1.05rem; margin-left:.2rem }
 }
 @media(max-width: 349px) {
@@ -314,6 +330,35 @@ article h3 a:hover { color:var(--link) }
   transform:translate(-50%,-50%) rotate(45deg)
 }
 .links a.citation-badge:is(:hover,:focus-visible) { color:var(--link); --outline:#799dca }
+/* Publication types, set next to the heading on wide screens. */
+#publications .heading { justify-content:flex-start; column-gap:1rem }
+#publications .views { margin-inline-start:auto }
+.venue-key {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:.2rem .875rem;
+  color:#4d5968; font-size:.75rem; line-height:1.35; font-weight:400
+}
+.venue-key span { white-space:nowrap }
+.venue-key span::before {
+  content:""; display:inline-block; width:.4375rem; height:.4375rem;
+  margin-inline-end:.3125rem; vertical-align:.05em; border-radius:1.5px;
+  background:var(--key-color); -webkit-print-color-adjust:exact; print-color-adjust:exact
+}
+.venue-key [data-kind="conference"] { --key-color:#138679 }
+.venue-key [data-kind="journal"] { --key-color:#3e72b4 }
+.venue-key [data-kind="preprint"] { --key-color:#8661b8 }
+@media(max-width:729px) {
+  .venue-key { order:1; flex-basis:100% }
+}
+@media(max-width:419px) {
+  #publications .heading { column-gap:.5rem }
+  #papers-heading { flex-basis:100% }
+  .venue-key { order:0; flex-basis:auto; column-gap:.625rem }
+  #publications .views { gap:.7rem; font-size:.8125rem }
+}
+@media(max-width:369px) {
+  .venue-key { flex-basis:100% }
+  #publications .views { margin-inline-start:0 }
+}
 </style>
 </head>
 <body>
@@ -352,11 +397,11 @@ article h3 a:hover { color:var(--link) }
   <section id="news" aria-labelledby="news-heading">
     <div class="heading"><h2 id="news-heading">News</h2></div>
     <ul class="updates">
-      <li><time datetime="2026-12">[2026.12]</time> <a href="#lorit">LoRIT</a>, our work on communication in multi-agent systems, was accepted at <a href="https://openreview.net/forum?id=5BEO6qQYVA">ICLR 2027</a>.&nbsp;<span aria-hidden="true">🎉</span></li>
-      <li><time datetime="2026-11">[2026.11]</time> Our preprint <a href="#medpact">MedPACT</a> on medical visual reasoning is now on <a href="https://arxiv.org/abs/2611.33777">arXiv</a>.</li>
-      <li><time datetime="2026-11">[2026.11]</time> <a href="#epipack">EpiPack</a> was published in <a href="https://www.nature.com/articles/s41467-026-78924-9">Nature Communications</a>.</li>
-      <li><time datetime="2026-10">[2026.10]</time> <a href="#tigem">TIGEM</a> was accepted at <a href="https://wacv.thecvf.com/Conferences/2027/AcceptedPapers">WACV 2027</a>.</li>
-      <li><time datetime="2026-08">[2026.08]</time> <a href="#mirast">MiraST</a> appeared in the proceedings of <a href="https://doi.org/10.1145/3770855.3819011">KDD 2026</a>. <a href="https://www.linkedin.com/posts/georgia-tech-school-of-cse_kdd2026-kdd-wecandothat-activity-7491202964880142336-cFwQ" title="Georgia Tech CSE on LinkedIn">[LinkedIn post]</a></li>
+      <li><time datetime="2026-12">[2026.12]</time> LoRIT, our work on communication in multi-agent systems, was accepted at <strong>ICLR 2027</strong>.&nbsp;<span aria-hidden="true">🎉</span></li>
+      <li><time datetime="2026-11">[2026.11]</time> Our preprint MedPACT on medical visual reasoning is now on arXiv.</li>
+      <li><time datetime="2026-11">[2026.11]</time> EpiPack was published in <strong>Nature Communications</strong>.</li>
+      <li><time datetime="2026-10">[2026.10]</time> TIGEM was accepted at <strong>WACV 2027</strong>.</li>
+      <li><time datetime="2026-08">[2026.08]</time> MiraST appeared in the proceedings of <strong>KDD 2026</strong>.</li>
     </ul>
   </section>
 
@@ -365,7 +410,7 @@ article h3 a:hover { color:var(--link) }
     <div class="topics">
       <div class="topic" data-area="agents">
         <h3>Agent Systems &amp; RL</h3>
-        <svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="#76628c">
+        <svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="#606469">
           <path d="m10.5 7.2-4.3 7.6m7.3-7.6 4.3 7.6M8 17.5h8"/>
           <circle cx="12" cy="4.9" r="2.8"/><circle cx="4.85" cy="17.5" r="2.8"/><circle cx="19.15" cy="17.5" r="2.8"/>
         </svg>
@@ -376,7 +421,7 @@ article h3 a:hover { color:var(--link) }
       </div>
       <div class="topic" data-area="single-cell">
         <h3>AI for Single-cell Genomics</h3>
-        <svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="#547997">
+        <svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="#606469">
           <path d="M5 2c0 11 14 9 14 20M19 2C19 13 5 11 5 22M5.5 5h13M8 9h8m-8 6h8M5.5 19h13"/>
         </svg>
         <div class="topic-links">
@@ -387,7 +432,7 @@ article h3 a:hover { color:var(--link) }
       </div>
       <div class="topic" data-area="imaging">
         <h3>AI for Medical Imaging</h3>
-        <svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="#52816f">
+        <svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="#606469">
           <path d="M6 18h9M4 22h16M7 18v4m7-18 3 1.5-3.7 7.4-5-2.5L12 3zM13 3l.9-1.6M10.8 11.7l-1.2 2.4"/>
           <path d="M15.7 8.3a6.9 6.9 0 0 1-1.4 13.6"/>
         </svg>
@@ -402,6 +447,11 @@ article h3 a:hover { color:var(--link) }
   <section id="publications" aria-labelledby="papers-heading">
     <div class="heading">
       <h2 id="papers-heading">Publications and Preprints</h2>
+      <div class="venue-key" role="group" aria-label="Publication types">
+        <span data-kind="conference">Conference</span>
+        <span data-kind="journal">Journal</span>
+        <span data-kind="preprint">Preprint</span>
+      </div>
       <div class="views" role="group" aria-label="Publication view" hidden>
         <button type="button" data-view="all" aria-controls="papers" aria-pressed="true">All</button>
         <button type="button" data-view="topic" aria-controls="papers" aria-pressed="false">By topic</button>
@@ -414,7 +464,7 @@ article h3 a:hover { color:var(--link) }
       <div class="venue" title="International Conference on Learning Representations"><span>ICLR</span><time datetime="2027">2027</time></div>
       <div>
         <h3><a href="https://openreview.net/forum?id=5BEO6qQYVA">Emergent Communication Topologies from Local Reasoning Refinements in Multi-Agent Systems</a>. <span class="venue-full">To appear in <cite>Proceedings of the International Conference on Learning Representations</cite>.</span></h3>
-        <p class="authors"><strong>Yuqi Cheng</strong>, Boshuai Zhang, Yijin Li, Rui Meng, Xiuwei Zhang</p>
+        <p class="authors"><strong>Yuqi Cheng</strong>, Boshuai Zhang, Yijin Li, Chandra Sekhar Reddy Edula, Xiuwei Zhang</p>
         <div class="links">
           <a href="https://openreview.net/forum?id=5BEO6qQYVA">[OpenReview]</a>
           <a href="https://openreview.net/pdf?id=5BEO6qQYVA">[PDF]</a>
@@ -435,7 +485,7 @@ article h3 a:hover { color:var(--link) }
     </article>
 
       <article id="epipack" data-area="single-cell" data-kind="journal">
-      <div class="venue" title="Nature Communications"><span class="long">Nat. Commun.</span><time datetime="2026">2026</time></div>
+      <div class="venue" title="Nature Communications"><span class="extra-long">Nat. Commun.</span><time datetime="2026">2026</time></div>
       <div>
         <h3><a href="https://www.nature.com/articles/s41467-026-78924-9">EpiPack: A computational framework for reference mapping and out-of-reference detection for single-cell ATAC-seq data with heterogeneous peak features</a>. <span class="venue-full"><cite>Nature Communications</cite>.</span></h3>
         <p class="authors"><strong>Yuqi Cheng</strong>, Xiuwei Zhang</p>
@@ -455,7 +505,7 @@ article h3 a:hover { color:var(--link) }
         <div class="links">
           <a href="https://doi.org/10.1145/3770855.3819011">[Paper]</a>
           <a href="https://github.com/ZhangLabGT/MiraST">[Code]</a>
-          <a href="https://www.linkedin.com/posts/georgia-tech-school-of-cse_kdd2026-kdd-wecandothat-activity-7491202964880142336-cFwQ">[Georgia Tech CSE]</a>
+          <a href="https://www.linkedin.com/posts/georgia-tech-school-of-cse_kdd2026-kdd-wecandothat-activity-7491202964880142336-cFwQ">[LinkedIn post]</a>
         </div>
       </div>
     </article>
@@ -485,7 +535,7 @@ article h3 a:hover { color:var(--link) }
     </article>
 
       <article id="scbalance" data-area="single-cell" data-kind="journal">
-      <div class="venue" title="Communications Biology"><span class="long">Commun. Biol.</span><time datetime="2023">2023</time></div>
+      <div class="venue" title="Communications Biology"><span class="extra-long">Commun. Biol.</span><time datetime="2023">2023</time></div>
       <div>
         <h3><a href="https://doi.org/10.1038/s42003-023-04928-6">A scalable sparse neural network framework for rare cell type annotation of single-cell transcriptome data</a>. <span class="venue-full"><cite>Communications Biology</cite>.</span></h3>
         <p class="authors"><strong>Yuqi Cheng</strong>, Xingyu Fan, Jianing Zhang, Yu Li</p>
@@ -497,7 +547,7 @@ article h3 a:hover { color:var(--link) }
     </article>
 
       <article id="tape" data-area="single-cell" data-kind="journal">
-      <div class="venue" title="Nature Communications"><span class="long">Nat. Commun.</span><time datetime="2022">2022</time></div>
+      <div class="venue" title="Nature Communications"><span class="extra-long">Nat. Commun.</span><time datetime="2022">2022</time></div>
       <div>
         <h3><a href="https://doi.org/10.1038/s41467-022-34550-9">Deep autoencoder for interpretable tissue-adaptive deconvolution and cell-type-specific gene analysis</a>. <span class="venue-full"><cite>Nature Communications</cite>.</span></h3>
         <p class="authors">Yanshuo Chen, Yixuan Wang, Yuelong Chen, <strong>Yuqi Cheng</strong>, Yumeng Wei, Yunxiang Li, Jiuming Wang, Yingying Wei, Ting-Fung Chan, Yu Li</p>
@@ -537,7 +587,7 @@ article h3 a:hover { color:var(--link) }
       </div>
       <div>
         <dt><strong>Yijin Li</strong> <span class="role">(<abbr title="Research Assistant">RA</abbr>)</span></dt>
-        <dd><span class="degree">B.S. @ <em>TJU</em> (Data Science)</span></dd>
+        <dd><span class="degree">B.S. @ <em>Tongji</em> (Data Science)</span></dd>
       </div>
     </dl>
 
