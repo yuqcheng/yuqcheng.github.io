@@ -39,7 +39,7 @@ jobs:
       - run: "python -m pip install --only-binary=:all: -r requirements.txt"
       - name: Run offline checks
         run: |
-          python -m unittest discover -s tests
+          env -u GITHUB_STEP_SUMMARY -u SERPAPI_KEY python -m unittest discover -s tests --buffer
           node tests/badges.cjs
       - name: Read the Pages site URL
         id: pages
@@ -47,6 +47,7 @@ jobs:
       - name: Build the page with current or saved counts
         env:
           PREVIOUS_SITE: ${{ steps.pages.outputs.base_url }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           CACHED_ONLY: ${{ inputs.cached_only }}
         run: |
           test -n "$PREVIOUS_SITE"
