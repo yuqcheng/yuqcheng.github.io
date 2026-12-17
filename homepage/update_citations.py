@@ -5,20 +5,25 @@ import argparse
 from collections import defaultdict
 from datetime import date, datetime, timezone
 import json
+import os
+from http.client import HTTPException
 from pathlib import Path
 import re
 import sys
 import unicodedata
 from urllib.error import HTTPError
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lxml import html
+from lxml.etree import ParserError
 
 AUTHOR = "JPFlY-UAAAAJ"
 ORIGIN = "https://scholar.google.com"
 ROUTE = f"/citations?user={AUTHOR}&hl=en"
 AGENT = "YuqiAcademicHomepage"
+AUTHOR_NAMES = {"yuqicheng", "yuqicheng成宇琪", "成宇琪yuqicheng"}
+API_URL = "https://serpapi.com/search.json"
 START, END = "/* scholar:start */", "/* scholar:end */"
 ROOT = Path(__file__).resolve().parent
 STATE_NAME = "scholar-citations.json"
@@ -83,13 +88,25 @@ def normalized(text):
     return "".join(c for c in value if c.isalnum())
 
 
+def cluster_id(link):
+    """Keep the decimal ID only. Never embed a URL supplied by a data source."""
+    if not isinstance(link, str):
+        return None
+    try:
+        query = parse_qs(urlsplit(link).query)
+    except ValueError:
+        return None
+    cluster = query.get("cites", [""])[0]
+    return cluster if re.fullmatch(r"[0-9]{1,24}", cluster) else None
+
+
 def parse_profile(html_text):
     """Read the public profile's first page only. Never treat a missing count as zero."""
     if not html_text.strip():
         raise ValueError("The profile is empty.")
     doc = html.fromstring(html_text)
     name = normalized(doc.xpath('string(//*[@id="gsc_prf_in"])'))
-    if name not in {"yuqicheng", "yuqicheng成宇琪", "成宇琪yuqicheng"}:
+    if name not in AUTHOR_NAMES:
         raise ValueError("Unexpected author or an unavailable public profile.")
     result = []
     for row in doc.find_class("gsc_a_tr"):
@@ -105,13 +122,40 @@ def parse_profile(html_text):
         digits = counts[0].text_content().strip().rstrip("*").strip()
         if not title or not re.fullmatch(r"(?:[0-9]{1,9}|[0-9]{1,3}(?:,[0-9]{3}){1,2})", digits):
             continue
-        links = parse_qs(urlsplit(counts[0].get("href", "")).query)
-        cluster = links.get("cites", [""])[0]
-        cluster = cluster if re.fullmatch(r"[0-9]{1,24}", cluster) else None
+        cluster = cluster_id(counts[0].get("href"))
         result.append((title, int(digits.replace(",", "")), cluster))
     if not result:
         raise ValueError("No verified numeric citation counts on this profile page.")
     return result
+
+
+def parse_author_api(text):
+    """Parse a Google Scholar Author result from the optional SerpApi integration."""
+    body = json.loads(text)
+    if not isinstance(body, dict) or body.get("error"):
+        raise ValueError("Provider did not return a successful author result.")
+    params = body.get("search_parameters")
+    author = body.get("author")
+    articles = body.get("articles")
+    if (not isinstance(params, dict) or params.get("engine") != "google_scholar_author"
+            or params.get("author_id") != AUTHOR
+            or not isinstance(author, dict) or not isinstance(author.get("name"), str)
+            or normalized(author["name"]) not in AUTHOR_NAMES or not isinstance(articles, list)):
+        raise ValueError("Missing or inconsistent Scholar author information.")
+    rows = []
+    for item in articles:
+        if not isinstance(item, dict):
+            continue
+        article_id, title, cited = item.get("citation_id"), item.get("title"), item.get("cited_by")
+        if (not isinstance(article_id, str) or not article_id.startswith(AUTHOR + ":")
+                or not isinstance(title, str) or not title.strip() or not isinstance(cited, dict)):
+            continue
+        count = cited.get("value")
+        if type(count) is int and 0 <= count < 1_000_000_000:
+            rows.append((title.strip(), count, cluster_id(cited.get("link"))))
+    if not rows:
+        raise ValueError("No author-matched citation counts from the provider.")
+    return rows
 
 
 def valid_record(record):
@@ -157,7 +201,7 @@ def build_snapshot(page_text, rows, previous, today):
         else:
             print(f"{key}: no unique match, no badge.")
     if not matched:
-        raise ValueError("No unambiguous publication matches. No site changes made.")
+        raise ValueError("No unambiguous publication matches.")
     print(f"Refreshed {matched} papers. {sum(v['count'] > 30 for v in snapshot.values())} visible badges.")
     return snapshot
 
@@ -178,9 +222,14 @@ def read_previous(base, out, page):
         try:
             text = get_text(base.rstrip("/") + "/" + STATE_NAME, "application/json")
         except HTTPError as exc:
-            if exc.code != 404:
-                raise
-            return {}
+            if exc.code == 404:
+                print("Pages: no existing citation snapshot (HTTP 404).")
+                return {}
+            raise ValueError(f"Pages /{STATE_NAME} returned HTTP {exc.code}. "
+                             "Previous counts cannot be verified. Deployment stopped.") from None
+        except (OSError, HTTPException, ValueError) as exc:
+            raise ValueError(f"Cannot read Pages /{STATE_NAME} ({type(exc).__name__}). "
+                             "Deployment stopped to protect the saved counts.") from None
     elif source.exists():
         text = source.read_text(encoding="utf-8")
     else:
@@ -195,17 +244,62 @@ def read_previous(base, out, page):
             if data["titles"].get(k) == title and valid_record(saved.get(k))}
 
 
+def report(detail, snapshot, warning=False):
+    """Log only local messages, numeric statuses and counts, never URLs or response bodies."""
+    visible = sum(value["count"] > 30 for value in snapshot.values())
+    message = f"{detail} Saved counts: {len(snapshot)}. Visible badges (over 30): {visible}."
+    print(("::warning::" if warning else "") + message, flush=True)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as note:
+            note.write("### Citation update\n\n" + message + "\n\n")
+
+
+def refresh(page, previous):
+    # The owner opts in by adding the secret to GitHub Actions. Use only one source per run.
+    key = os.environ.get("SERPAPI_KEY", "").strip()
+    stage = "SerpApi Google Scholar Author" if key else "Google Scholar /robots.txt"
+    try:
+        if key:
+            query = urlencode({"engine": "google_scholar_author", "author_id": AUTHOR,
+                               "hl": "en", "num": 100, "api_key": key})
+            rows = parse_author_api(get_text(API_URL + "?" + query, "application/json"))
+        else:
+            rules = get_text(ORIGIN + "/robots.txt", "text/plain")
+            if not robots_allowed(rules):
+                report("Google Scholar crawler rules do not permit this request. "
+                       "Keeping saved counts and dates.", previous, warning=True)
+                return previous
+            stage = "Google Scholar /citations"
+            rows = parse_profile(get_text(ORIGIN + ROUTE, "text/html"))
+        stage = "Matching publication titles"
+        snapshot = build_snapshot(page, rows, previous, datetime.now(timezone.utc).date().isoformat())
+    except (OSError, HTTPException, ValueError, ParserError) as exc:
+        # HTTP errors may contain a query with credentials. Never print the exception itself.
+        if isinstance(exc, HTTPError):
+            reason = f"HTTP {exc.code}"
+        elif isinstance(exc, (ValueError, ParserError)):
+            reason = ("no unique title matches" if stage == "Matching publication titles"
+                      else "response could not be verified")
+        else:
+            reason = type(exc).__name__
+        hint = ("Check the SERPAPI_KEY repository secret and provider quota." if key
+                else "A SERPAPI_KEY repository secret enables the optional Scholar Author provider.")
+        report(f"{stage}: {reason}. No fresh counts. Keeping saved counts and dates. {hint}",
+               previous, warning=True)
+        return previous
+    provider = "SerpApi Google Scholar Author" if key else "Google Scholar profile"
+    report(f"Updated from the {provider}.", snapshot)
+    return snapshot
+
+
 def build(page, out, base=None, cached_only=False):
     previous = read_previous(base, out, page)
     if cached_only:
         snapshot = previous
+        report("Saved counts only. Refresh was disabled for this run.", snapshot)
     else:
-        rules = get_text(ORIGIN + "/robots.txt", "text/plain")
-        if not robots_allowed(rules):
-            raise ValueError("The profile route is not explicitly allowed. Update skipped.")
-        rows = parse_profile(get_text(ORIGIN + ROUTE, "text/html"))
-        today = datetime.now(timezone.utc).date().isoformat()
-        snapshot = build_snapshot(page, rows, previous, today)
+        snapshot = refresh(page, previous)
     rendered = render_page(page, snapshot)
     payload = {"author": AUTHOR, "titles": papers(page), "records": snapshot}
     out.mkdir(exist_ok=True, parents=True)

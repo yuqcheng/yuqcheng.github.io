@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 import json
+import os
 
 import update_citations as sync
 from test_scholar import CLEAR, TAPE, CLUSTER, profile, row
@@ -18,6 +19,7 @@ Disallow: /citations?user=*@
 """
 
 
+@patch.dict(os.environ, {}, clear=True)
 class BuildTests(TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
@@ -41,24 +43,21 @@ class BuildTests(TestCase):
         live = (self.out / 'index.html').read_text()
         self.assertEqual(json.loads(live.split(sync.START)[1].split(sync.END)[0]), new)
         download.side_effect = [RULES, '<html>verification required</html>']
-        with self.assertRaises(ValueError):
-            sync.build(self.page, self.out)
+        sync.build(self.page, self.out)
         self.assertEqual(live, (self.out / 'index.html').read_text())
         download.side_effect = [RULES, TimeoutError('offline')]
-        with self.assertRaises(TimeoutError):
-            sync.build(self.page, self.out)
+        sync.build(self.page, self.out)
         self.assertEqual(live, (self.out / 'index.html').read_text())
 
     @patch("update_citations.get_text")
-    def test_policy_or_ambiguity_stops_publication(self, download):
+    def test_policy_or_ambiguity_does_not_create_badges(self, download):
         download.return_value = "User-agent: *\nDisallow: /"
-        with self.assertRaises(ValueError):
-            sync.build(self.page, self.out)
+        sync.build(self.page, self.out)
         self.assertEqual(download.call_count, 1)
         download.side_effect = [RULES, profile(row('a', CLEAR, 200), row('b', CLEAR, 222))]
-        with self.assertRaises(ValueError):
-            sync.build(self.page, self.out)
-        self.assertFalse((self.out / 'index.html').exists())
+        sync.build(self.page, self.out)
+        self.assertEqual((self.out / 'index.html').read_text(), self.page)
+        self.assertEqual(json.loads((self.out / sync.STATE_NAME).read_text())['records'], {})
 
     @patch("update_citations.get_text")
     def test_local_build_never_fetches(self, download):
