@@ -1,6 +1,17 @@
 name: Update citations and publish homepage
 
 "on":
+  push:
+    branches: [master]
+    paths:
+      - 'content/**'
+      - 'assets/**'
+      - 'template.html'
+      - 'build.py'
+      - 'update_citations.py'
+      - 'requirements.txt'
+      - 'tests/**'
+      - '.github/workflows/homepage.yml'
   schedule:
     - cron: '23 12 * * 1'
   workflow_dispatch:
@@ -23,9 +34,6 @@ jobs:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    defaults:
-      run:
-        working-directory: homepage
     permissions:
       contents: read
       pages: read
@@ -37,28 +45,28 @@ jobs:
         with:
           python-version: '3.12'
       - run: "python -m pip install --only-binary=:all: -r requirements.txt"
-      - name: Run offline checks
+      - name: Run offline tests
         run: |
-          env -u GITHUB_STEP_SUMMARY -u SERPAPI_KEY python -m unittest discover -s tests --buffer
+          env -u GITHUB_STEP_SUMMARY python -m unittest discover -s tests --buffer
           node tests/badges.cjs
       - name: Read the Pages site URL
         id: pages
         uses: actions/configure-pages@v5
-      - name: Build the page with current or saved counts
+      - name: Render Markdown and prepare Pages
         env:
           PREVIOUS_SITE: ${{ steps.pages.outputs.base_url }}
-          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
-          CACHED_ONLY: ${{ inputs.cached_only }}
+          REFRESH: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.cached_only) }}
+          SERPAPI_KEY: ${{ github.event_name != 'push' && secrets.SERPAPI_KEY || '' }}
         run: |
           test -n "$PREVIOUS_SITE"
-          if [ "$CACHED_ONLY" = "true" ]; then
-            python update_citations.py --previous-site "$PREVIOUS_SITE" --cached-only
-          else
-            python update_citations.py --previous-site "$PREVIOUS_SITE"
+          args=(--deploy --previous-site "$PREVIOUS_SITE")
+          if [ "$REFRESH" = "true" ]; then
+            args+=(--refresh)
           fi
+          python build.py "${args[@]}"
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: homepage/_site/
+          path: _site/
 
   publish:
     needs: build
