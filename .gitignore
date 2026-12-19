@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 .venv/
-homepage/_site/
 .env
 .env.*
+/_site/
+/index.html
+/scholar-citations.json

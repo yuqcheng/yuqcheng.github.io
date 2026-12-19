@@ -1,0 +1,425 @@
+/* Common settings. 1rem is 16px at the default browser size. */
+:root {
+  /* Page layout and type */
+  --page-width: 55rem;
+  --portrait-width: 8.75rem;
+  --body-font: Lato, "Helvetica Neue", Arial, sans-serif;
+  --body-font-size: .875rem;
+  --body-line-height: 1.34;
+  --bio-line-height: 1.32;
+  --name-font-size: 1.875rem;
+  --section-font-size: 1.36rem;
+  --section-gap: 1.63rem;
+  --bar: 3.03rem;
+
+  /* Text, links and separators */
+  --text: #17191b;
+  --link: #125da7;
+  --link-hover: #9d4718;
+  --muted: #516070;
+  --rule: #d6dade;
+
+  /* Publications and the two-part venue label */
+  --paper-font-size: .86rem;
+  --author-font-size: .8125rem;
+  --paper-gap: .75rem;
+  --badge-width: 7rem;
+  --badge-height: .9375rem;
+  --badge-font-size: .65625rem;
+  --badge-long-font-size: .625rem;
+  --badge-extra-long-font-size: .5625rem;
+  --year-width: 2.1875rem;
+  --year-font-size: .625rem;
+
+  /* Publication colors. Each set controls the venue text, year, outline and key. */
+  --conference-color: #076459;
+  --conference-tint: #e5f6f2;
+  --conference-line: #90c7be;
+  --conference-key: #138679;
+  --journal-color: #24568f;
+  --journal-tint: #eaf2ff;
+  --journal-line: #a0bce2;
+  --journal-key: #3e72b4;
+  --preprint-color: #664698;
+  --preprint-tint: #f1ecfc;
+  --preprint-line: #bda9df;
+  --preprint-key: #8661b8;
+}
+
+@font-face {
+  font-family:Lato;
+  src:url("fonts/lato-regular.woff2") format("woff2");
+  font-style:normal; font-weight:400; font-display:swap
+}
+@font-face {
+  font-family:Lato;
+  src:url("fonts/lato-bold.woff2") format("woff2");
+  font-style:normal; font-weight:700; font-display:swap
+}
+
+/* Base styles and navigation */
+* { box-sizing:border-box }
+html { scroll-padding-top:calc(var(--bar) + 14px); -webkit-text-size-adjust:100% }
+body {
+  margin:0 auto;
+  width:min(var(--page-width),91%);
+  background:white;
+  color:var(--text);
+  font:400 var(--body-font-size)/var(--body-line-height) var(--body-font);
+}
+main { padding-bottom:3rem }
+[hidden] { display:none !important }
+h1,h2,h3,p,ul,dl,dd { margin:0 }
+a,button { color:var(--link); text-decoration:none }
+button { border:0; font:inherit; background:none; padding:0; cursor:pointer }
+a:hover,button:hover { color:var(--link-hover); text-decoration:underline; text-underline-offset:.15em }
+:focus-visible { outline:2px solid #29639c; outline-offset:3px }
+strong,b { font-weight:700 }
+header { position:sticky; top:0; z-index:2; background:white; display:flex; align-items:center; justify-content:center; height:var(--bar); border-bottom:1px solid var(--rule) }
+nav { display:flex; height:100%; gap:2.3rem; align-items:stretch; max-width:100% }
+nav a { display:flex; position:relative; align-items:center; color:#303942; font-size:.925rem; font-weight:400 }
+nav a[aria-current],nav a:hover { color:var(--link); text-decoration:none }
+nav a[aria-current]::after { content:""; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:currentColor }
+
+/* Profile */
+#about { display:grid; grid-template-columns:minmax(0,1fr) 24%; align-items:center; column-gap:5.1%; margin:1.68rem .92rem 0; }
+h1 { font-weight:400; font-size:var(--name-font-size); text-align:center; line-height:1.2; letter-spacing:-.02em }
+h1 span { font:400 1.25rem/1.15 "Kaiti SC",STKaiti,"Songti SC",serif; letter-spacing:.07em; margin-left:.36rem; color:#333; white-space:nowrap }
+.bio { margin:.76rem 0 0; line-height:var(--bio-line-height); grid-column:1 }
+.bio p { text-align:justify; text-justify:inter-word; text-align-last:start }
+.bio p+p { margin-top:.43rem }
+.portrait { grid-column:2; grid-row:1/4; display:block; width:100%; max-width:var(--portrait-width); height:auto; aspect-ratio: .9; object-fit:cover; object-position:50% 40%; justify-self:center; border-radius:5px }
+.keep { white-space:nowrap }
+.school img { height:1.19em; width:auto; vertical-align:-.21em; margin:0 .23em 0 .02em }
+.school.gt img { height:.92em; vertical-align:-.08em }
+.school.cau img { height:1.22em }
+.contact { grid-column:1; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.2rem 0; margin-top:.84rem }
+.contact a { white-space:nowrap }
+.contact a+a::before { content:"/"; color:#54585c; display:inline-block; margin:0 .57rem }
+
+/* Sections and news */
+main>section+section { margin-top:var(--section-gap) }
+#news { margin-top:1.85rem }
+h2 { font-size:var(--section-font-size); font-weight:400; letter-spacing:-.012em; line-height:1.22; color:#101315 }
+.heading { display:flex; align-items:baseline; justify-content:space-between; gap:.3rem .9rem; margin-bottom:.72rem; padding-bottom:.29rem; border-bottom:1px solid #c6cdd3; flex-wrap:wrap }
+.updates { padding-left:1.19rem; list-style:disc; line-height:1.25 }
+.updates li { margin:.12rem 0; padding-left:.035rem }
+.updates li::marker { font-size:.84em }
+.updates time { font-variant-numeric:tabular-nums; margin-right:.32rem; color:#333e47 }
+
+/* Research topics */
+.topic {
+  display:grid; grid-template-columns:1.26rem 12.75rem minmax(0,1fr);
+  column-gap:.57rem; align-items:center; padding:.38rem 0; break-inside:avoid
+}
+.topic+.topic { border-top:1px solid #e6e9eb }
+.topic h3 { grid-column:2; grid-row:1; font-size:.945rem; font-weight:700; line-height:1.25; color:#101315 }
+.topic-icon {
+  grid-column:1; grid-row:1; width:1.26rem; height:1.26rem;
+  fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round
+}
+.topic-links {
+  grid-column:3; grid-row:1; display:flex; flex-wrap:wrap;
+  gap:.08rem 1.15rem; line-height:1.24; align-items:baseline;
+  padding:.21rem; margin:-.21rem; overflow:hidden
+}
+.topic-links span { position:relative; white-space:nowrap }
+.topic-links span+span::before {
+  content:"·"; position:absolute; left:-.575rem; transform:translateX(-50%);
+  color:#979fa5; font-weight:700
+}
+.topic-links a { color:#116abd }
+.topic-links a:hover { color:var(--link-hover) }
+.topic-links small { font-size:.775rem; color:#686f78 }
+
+/* Publications and preprints */
+.views { display:flex; align-items:center; gap:1.13rem; font-size:.875rem }
+.views button { line-height:1.4; color:var(--link); position:relative }
+.views [aria-pressed=true] { color:#202830; font-weight:700; text-decoration:none }
+#papers>h3 { font-size:.95rem; font-weight:700; margin:.93rem 0 .51rem; color:#284563 }
+article { display:grid; grid-template-columns:var(--badge-width) minmax(0,1fr); gap:.81rem; margin:0 0 var(--paper-gap); break-inside:avoid }
+.venue {
+  display:grid; grid-template-columns:minmax(0,1fr) var(--year-width);
+  width:var(--badge-width); align-self:start; white-space:nowrap; text-align:center;
+  font-size:var(--badge-font-size); font-weight:700; line-height:1.05; letter-spacing:normal;
+  background:white; color:var(--venue-ink); position:relative; isolation:isolate;
+  border-radius:3px; overflow:hidden
+}
+@media (min-width:671px) {
+  .venue { margin-block-start:.0625rem }
+}
+.venue::after {
+  content:""; position:absolute; inset:0; border:1px solid var(--venue-line); border-radius:inherit;
+  pointer-events:none
+}
+.venue span,.venue time { display:grid; place-items:center; min-width:0; min-height:var(--badge-height) }
+.venue span { padding-inline-end:1px }
+.venue span.long { font-size:var(--badge-long-font-size) }
+.venue span.extra-long { font-size:var(--badge-extra-long-font-size) }
+.venue time {
+  position:relative; font:500 var(--year-font-size)/1.05 "SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  font-variant-numeric:tabular-nums; color:var(--venue-ink)
+}
+.venue time::before {
+  content:""; position:absolute; inset:0 -5px 0 0; z-index:-1; transform:skewX(-14deg);
+  background:var(--venue-tint); border-inline-start:1px solid var(--venue-line)
+}
+[data-kind="conference"] {
+  --venue-ink:var(--conference-color); --venue-tint:var(--conference-tint);
+  --venue-line:var(--conference-line); --key-color:var(--conference-key)
+}
+[data-kind="journal"] {
+  --venue-ink:var(--journal-color); --venue-tint:var(--journal-tint);
+  --venue-line:var(--journal-line); --key-color:var(--journal-key)
+}
+[data-kind="preprint"] {
+  --venue-ink:var(--preprint-color); --venue-tint:var(--preprint-tint);
+  --venue-line:var(--preprint-line); --key-color:var(--preprint-key)
+}
+article h3 { font-size:var(--paper-font-size); font-weight:700; line-height:1.23; text-wrap:pretty }
+article h3 a { color:#14191e }
+article .venue-full { color:#3d4955; font-size:.83rem; font-weight:400 }
+article .venue-full cite { font-style:italic }
+article:target h3 a { background:#fff3c9 }
+article h3 a:hover { color:var(--link) }
+.authors { margin:.1rem 0 .065rem; font-size:var(--author-font-size); line-height:1.19; color:#32383e }
+.authors strong { color:#14171a; white-space:nowrap }
+.links { line-height:1.21; font-size:.795rem }
+.links a { display:inline; margin-right:.35rem; cursor:pointer; white-space:nowrap }
+.equal { font-size:.795rem; color:#424b53 }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+
+/* Mentoring */
+#mentoring h3 { font-size:.95rem; line-height:1.3; color:#284563; margin:0 0 .45rem; break-after:avoid }
+#mentoring dl+h3 { margin-top:1.04rem }
+.mentees>div { display:grid; grid-template-columns:9.4rem minmax(0,1fr); column-gap:.78rem; align-items:baseline; break-inside:avoid }
+.mentees>div+div { margin-top:.42rem }
+.mentees dt { color:#15191e; line-height:1.30 }
+.mentees dd { color:#31383f; font-size:.85rem; line-height:1.35 }
+.mentees abbr { text-decoration:none; cursor:help }
+.mentees .role { color:var(--muted); font-size:.81rem; white-space:nowrap }
+.mentoring-years { display:block; color:var(--muted); font-size:.8rem; margin-top:.14rem; font-variant-numeric:tabular-nums }
+.degree+.degree::before { content:"·"; display:inline-block; color:#77838e; font-weight:700; margin:0 .32rem 0 .15rem }
+.placement { display:block; margin-top:.12rem; color:#293f57 }
+.placement>span { margin-right:.19rem; color:var(--muted) }
+
+/* Responsive layout */
+@media(max-width: 770px){
+  .degree { display:block }
+  .degree+.degree::before { display:none }
+}
+@media(max-width: 760px){
+  #about { margin-inline:0; column-gap:3.6%; grid-template-columns:minmax(0,1fr) 24% }
+  .topic { grid-template-columns:1.26rem 11.2rem minmax(0,1fr) }
+  article { gap:.72rem }
+}
+@media(max-width: 670px) {
+  :root { --bar:2.75rem }
+  body { width:91.5% }
+  nav { gap:1.2rem }
+  nav a { font-size:.9rem }
+  #about { grid-template-columns: minmax(0,1fr) min(19vw,5.25rem); column-gap:.8rem; row-gap:0; margin-top:1.12rem }
+  .portrait { grid-row:1/3; grid-column:2; width:100% }
+  h1 { grid-row:1; align-self:end; font-size:1.6875rem }
+  .contact { grid-row:2; align-self:start; margin-top:.4rem }
+  .contact a+a::before { margin:0 .4rem }
+  .bio { grid-row:3; grid-column:1/-1; margin-top:.84rem; line-height:1.39 }
+  .topic { grid-template-columns:1.26rem minmax(0,1fr); row-gap:.19rem; padding:.47rem 0 }
+  .topic-links { grid-row:2; grid-column:2; row-gap:.23rem }
+  .heading { margin-bottom:.61rem }
+  .views { gap:.9rem }
+  main>section+section,#news { margin-top:1.36rem }
+  h2 { font-size:1.26rem }
+  article { display:block; margin-bottom:.83rem }
+  .venue { margin:0 0 .22rem }
+  .authors { margin:.12rem 0 }
+  .links { line-height:1.34 }
+  .updates li { margin:.19rem 0 }
+}
+@media(max-width: 510px){
+  .views { gap:1.1rem }
+  .contact { grid-row:3; grid-column:1/-1; margin-top:.79rem }
+  .contact a+a::before { margin:0 .5rem }
+  .bio { grid-row:2; -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-chars:7 3 3 }
+  h1 { align-self:center; text-align:left; font-size:1.59375rem }
+  h1 span { font-size:1.13rem }
+  #about { grid-template-columns:minmax(0,1fr) min(17.5vw,4.25rem) }
+  .portrait { grid-row:1 }
+  nav { gap:.45rem; width:100%; justify-content:space-between }
+  nav a { font-size:.875rem }
+  .mentees>div { grid-template-columns:minmax(0,1fr); row-gap:.13rem }
+  .mentees>div+div { margin-top:.64rem }
+  .mentoring-years { margin:0 0 0 .45rem; display:inline-block }
+}
+@media(max-width: 392px) {
+  nav a { font-size:.82rem }
+  h1 { font-size:1.4375rem }
+  h1 span { font-size:1.05rem; margin-left:.2rem }
+}
+@media(max-width: 349px) {
+  nav { gap:.2rem }
+  nav a { font-size:.78rem }
+  h1 span { display:block; margin:.3rem 0 0 }
+}
+@media(max-width: 305px) {
+  :root { --bar:4rem }
+  nav { flex-wrap:wrap; justify-content:center; column-gap:.9rem; row-gap:0 }
+}
+
+/* Print */
+@media print {
+  @page { margin:15mm }
+  header,.views,button { display:none!important }
+  body { width:100%; margin:0 }
+  .venue { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  h2,.heading,#papers>h3 { break-after:avoid }
+  article:target h3 a { background:transparent }
+}
+
+/* Keep the label and the count on a single line with the paper links. */
+.links a.citation-badge {
+  display:inline-flex; align-items:center; vertical-align:middle; gap:.34rem;
+  margin:0 0 0 .04rem; color:#30343a; font-size:.705rem;
+  font-weight:700; line-height:1; text-decoration:none; white-space:nowrap;
+  --outline:#cbd0d6
+}
+.citation-badge span {
+  display:inline-flex; align-items:center; justify-content:center; gap:.23rem;
+  border:1px solid var(--outline); border-radius:3px; height:1.15rem;
+  padding:0 .32rem; background:linear-gradient(#fff,#f3f5f7)
+}
+.citation-badge svg { width:.87rem; height:.87rem; flex:none }
+.citation-badge .count {
+  position:relative; background:#fff; min-width:1.53rem;
+  font-variant-numeric:tabular-nums; padding-inline:.28rem
+}
+.citation-badge .count::before {
+  content:""; position:absolute; top:50%; left:-1px;
+  width:.25rem; height:.25rem; background:#fff;
+  border:solid var(--outline); border-width:0 0 1px 1px;
+  transform:translate(-50%,-50%) rotate(45deg)
+}
+.links a.citation-badge:is(:hover,:focus-visible) { color:var(--link); --outline:#799dca }
+
+/* Publication types, set next to the heading on wide screens. */
+#publications .heading { justify-content:flex-start; column-gap:1rem }
+#publications .views { margin-inline-start:auto }
+.venue-key {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:.2rem .875rem;
+  color:#4d5968; font-size:.75rem; line-height:1.35; font-weight:400
+}
+.venue-key span { white-space:nowrap }
+.venue-key span::before {
+  content:""; display:inline-block; width:.4375rem; height:.4375rem;
+  margin-inline-end:.3125rem; vertical-align:.05em; border-radius:1.5px;
+  background:var(--key-color); -webkit-print-color-adjust:exact; print-color-adjust:exact
+}
+@media(max-width:729px) {
+  .venue-key { order:1; flex-basis:100% }
+}
+@media(max-width:419px) {
+  #publications .heading { column-gap:.5rem }
+  #papers-heading { flex-basis:100% }
+  .venue-key { order:0; flex-basis:auto; column-gap:.625rem }
+  #publications .views { gap:.7rem; font-size:.8125rem }
+}
+@media(max-width:369px) {
+  .venue-key { flex-basis:100% }
+  #publications .views { margin-inline-start:0 }
+}
+
+/* Lato (Latin), Google Fonts.
+Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name "Lato"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/

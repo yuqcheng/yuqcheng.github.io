@@ -1,0 +1,5 @@
+- [2026.12] LoRIT, our work on communication in multi-agent systems, was accepted at **ICLR 2027**. 🎉
+- [2026.11] Our preprint MedPACT on medical visual reasoning is now on arXiv.
+- [2026.11] EpiPack was published in **Nature Communications**.
+- [2026.10] TIGEM was accepted at **WACV 2027**.
+- [2026.08] MiraST appeared in the proceedings of **KDD 2026**.

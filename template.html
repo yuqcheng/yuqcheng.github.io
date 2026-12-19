@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ name }} | Georgia Institute of Technology</title>
+  <meta name="description" content="{{ name }}, PhD student in Computational Science and Engineering at Georgia Tech. Research on {{ summary }}.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/main.js"></script>
+</head>
+<body>
+<!-- Generated from content/*.md. Edit the Markdown files and run python3 build.py. -->
+<header>
+  <nav aria-label="Sections">
+    <a href="#about" aria-current="location">About</a>
+    <a href="#news">News</a>
+    <a href="#research">Research</a>
+    <a href="#publications">Publications</a>
+    <a href="#mentoring">Mentoring</a>
+  </nav>
+</header>
+<main>
+  <section id="about" aria-label="About {{ name }}">
+    <h1>{{ name }}{% if chinese %} <span lang="zh-Hans">{{ chinese }}</span>{% endif %}</h1>
+    <img class="portrait" width="267" height="266" alt="{{ name }}" src="assets/images/profile.jpg">
+    <div class="bio">
+      {{ bio }}
+    </div>
+    <div class="contact">
+      {% for link in contacts %}
+      <a href="{{ link.url }}">{{ link.label }}</a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="news" aria-labelledby="news-heading">
+    <div class="heading"><h2 id="news-heading">News</h2></div>
+    <ul class="updates">
+      {% for date, text in news %}
+      <li><time datetime="{{ date|replace('.', '-') }}">[{{ date }}]</time> {{ text }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section id="research" aria-labelledby="topics-heading">
+    <div class="heading"><h2 id="topics-heading">Core Research Topics</h2></div>
+    <div class="topics">
+      {% for topic in topics %}
+      <div class="topic" data-area="{{ topic.id }}">
+        <h3>{{ topic.name }}</h3>
+        <svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="#606469">
+          {% if topic.icon == 'network' %}
+          <path d="m10.5 7.2-4.3 7.6m7.3-7.6 4.3 7.6M8 17.5h8"/>
+          <circle cx="12" cy="4.9" r="2.8"/><circle cx="4.85" cy="17.5" r="2.8"/><circle cx="19.15" cy="17.5" r="2.8"/>
+          {% elif topic.icon == 'dna' %}
+          <path d="M5 2c0 11 14 9 14 20M19 2C19 13 5 11 5 22M5.5 5h13M8 9h8m-8 6h8M5.5 19h13"/>
+          {% elif topic.icon == 'microscope' %}
+          <path d="M6 18h9M4 22h16M7 18v4m7-18 3 1.5-3.7 7.4-5-2.5L12 3zM13 3l.9-1.6M10.8 11.7l-1.2 2.4"/>
+          <path d="M15.7 8.3a6.9 6.9 0 0 1-1.4 13.6"/>
+          {% endif %}
+        </svg>
+        <div class="topic-links">
+          {% for p in papers if p.topic == topic.id and p.highlight %}
+          <span><a href="#{{ p.id }}">{{ p.short }}</a> <small>({{ p.venue }}{{ ' ' if ' ' in p.venue else '' }}’{{ p.year[-2:] }})</small></span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="publications" aria-labelledby="papers-heading">
+    <div class="heading">
+      <h2 id="papers-heading">Publications and Preprints</h2>
+      <div class="venue-key" role="group" aria-label="Publication types">
+        <span data-kind="conference">Conference</span>
+        <span data-kind="journal">Journal</span>
+        <span data-kind="preprint">Preprint</span>
+      </div>
+      <div class="views" role="group" aria-label="Publication view" hidden>
+        <button type="button" data-view="all" aria-controls="papers" aria-pressed="true">All</button>
+        <button type="button" data-view="topic" aria-controls="papers" aria-pressed="false">By topic</button>
+      </div>
+    </div>
+    <div class="sr" role="status" id="results"></div>
+    <div id="papers">
+    {% for p in papers %}
+      <article id="{{ p.id }}" data-area="{{ p.topic }}" data-kind="{{ p.kind }}"{% if p.equal %} data-equal{% endif %}>
+        <div class="venue" title="{{ p.tooltip }}"><span{% if p.size %} class="{{ p.size }}"{% endif %}>{{ p.venue }}</span><time datetime="{{ p.year }}">{{ p.year }}</time></div>
+        <div>
+          <h3><a href="{{ p.url }}">{{ p.title }}</a>{{ p.stop }} <span class="venue-full">{{ p.prefix }}<cite>{{ p.citation }}</cite>{{ "" if p.citation.endswith(".") else "." }}</span></h3>
+          <p class="authors">{% for author in p.authors %}{% if author.rstrip('*') == name %}<strong>{{ author }}</strong>{% else %}{{ author }}{% endif %}{{ ', ' if not loop.last else '' }}{% endfor %}</p>
+          <div class="links">
+            {% for label, url in p.links %}
+            <a href="{{ url }}">[{{ label }}]</a>
+            {% endfor %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+    <p class="equal"{% if not equal %} hidden{% endif %}>* Equal contribution.</p>
+  </section>
+
+  <section id="mentoring" aria-labelledby="mentoring-heading">
+    <div class="heading"><h2 id="mentoring-heading">Mentoring</h2></div>
+    {% for section, students in mentoring %}
+    <h3>{{ section }}</h3>
+    <dl class="mentees">
+      {% for student in students %}
+      <div>
+        <dt><strong>{{ student.name }}</strong> <span class="role">({% if student.role == 'RA' %}<abbr title="Research Assistant">RA</abbr>{% else %}{{ student.role }}{% endif %})</span>
+          {% if student.years %}
+          <span class="mentoring-years">{% if student.dates %}<time datetime="{{ student.dates[0] }}">{{ student.dates[0] }}</time>–<time datetime="{{ student.dates[1] }}">{{ student.dates[1] }}</time>{% else %}{{ student.years }}{% endif %}</span>
+          {% endif %}
+        </dt>
+        <dd>
+          {% for placement, text in student.degrees %}
+          {% if placement %}
+          <span class="placement"><span aria-hidden="true">→</span> {{ text }}</span>
+          {% else %}
+          <span class="degree">{{ text }}</span>
+          {% endif %}
+          {% endfor %}
+        </dd>
+      </div>
+      {% endfor %}
+    </dl>
+    {% endfor %}
+  </section>
+</main>
+<template id="scholar-badge">
+  <a class="citation-badge">
+    <span><svg aria-hidden="true" viewBox="0 0 24 24">
+      <path fill="#4285f4" d="M12 0 0 9.5 12 19 24 9.5Z"/>
+      <path fill="#356bd2" d="M12 0v19L0 9.5Z"/>
+      <circle fill="#a0c3ff" cx="12" cy="17" r="7"/>
+      <path fill="#76a7fa" d="M5 17h14a7 7 0 0 1-14 0Z"/>
+    </svg>Citations</span>
+    <span class="count"></span>
+  </a>
+</template>
+<script id="scholar-data" type="application/json">{}</script>
+</body>
+</html>
