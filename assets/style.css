@@ -328,6 +328,12 @@ article h3 a:hover { color:var(--link) }
   #publications .views { margin-inline-start:0 }
 }
 
+#tigem h3::before {
+  content: "(Oral) ";
+  color: #88490e;
+  font-weight: 700;
+}
+
 /* Lato (Latin), Google Fonts.
 Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name "Lato"
 
