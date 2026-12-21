@@ -38,7 +38,8 @@
 - Highlight: true
 - Paper: https://www.nature.com/articles/s41467-026-78924-9
 - Code: https://github.com/ZhangLabGT/EpiPack
-- Documentation: https://epipack.readthedocs.io/en/main/
+- Tutorial: https://epipack.readthedocs.io/en/main/
+- BioArt公众号: https://mp.weixin.qq.com/s/ZKFNOfyWDIxt1ZhaTRqG5A
 
 ## MiraST
 
