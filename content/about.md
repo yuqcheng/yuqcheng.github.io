@@ -8,6 +8,7 @@ My research spans (1) **Agent systems and reinforcement learning**, (2) **AI for
 
 ## Contact
 
+- [CV](/assets/CV_Yuqi_Cheng.pdf)
 - [Email](mailto:ycheng430@gatech.edu)
 - [Google Scholar](https://scholar.google.com/citations?user=JPFlY-UAAAAJ)
 - [GitHub](https://github.com/yuqcheng)
