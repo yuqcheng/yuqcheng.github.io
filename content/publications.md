@@ -9,8 +9,8 @@
 - Topic: agents
 - Highlight: true
 - Forthcoming: true
-- OpenReview: https://openreview.net/forum?id=5BEO6qQYVA
-- PDF: https://openreview.net/pdf?id=5BEO6qQYVA
+- arXiv: https://arxiv.org/abs/2612.34994
+- PDF: https://arxiv.org/pdf/2612.34994
 
 ## TIGEM
 
